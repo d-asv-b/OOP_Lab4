@@ -1,0 +1,116 @@
+#include "./include/Octagon.hpp"
+#include "./include/Square.hpp"
+#include "./include/Triangle.hpp"
+#include "./include/Array.hpp"
+#include "include/Figure.hpp"
+
+#include <iostream>
+#include <memory>
+#include <type_traits>
+
+
+template<typename T, typename F>
+concept DerivedFromFigure = std::derived_from<F, Figure<T>>;
+
+template<typename T, typename F>
+requires DerivedFromFigure<T, F>
+void doOperations(Array<std::shared_ptr<F>> figures) {
+    double total_area = 0.0;
+
+    for (size_t i = 0; i < figures.GetSize(); ++i) {
+        std::cout << "Сравниваем объекты типов " << figures[i]->GetTypeName()
+                  << " и " << figures[(i + 1) % figures.GetSize()]->GetTypeName() << ": они ";
+        std::cout << ((*figures[i] == *figures[(i + 1) % figures.GetSize()]) ? "Равны" : "НЕ равны") << "\n";
+
+        Point p = figures[i]->GeometricCenter();
+        std::cout << "Площадь фигуры " << figures[i]->GetTypeName() << " равна " 
+                  << figures[i]->Area() << ", координаты её геометрического центра - X: " << p.x << " Y: " << p.y << "\n\n";
+
+        total_area += figures[i]->Area();
+    }
+
+    // Выводим общую площадь всех трёх фигур.
+    std::cout << "Общая площадь фигур в массиве: " << total_area << "\n";
+
+    std::cout << "\n-------------------------------------------------------------------\n";
+    // Проверим функции удаления и добавления в массив по индексу.
+
+    std::cout << "\nСейчас набор фигур в массиве такой:\n";
+    for (size_t i = 0; i < figures.GetSize(); ++i) {
+        std::cout << i + 1 << ") " << figures[i]->GetTypeName() << " ";
+    }
+    std::cout << "\n";
+
+    // Удаляем вторую фигуру
+    std::cout << "\nУдаляем фигуру номер 2 (индекс 1)\n";
+    std::shared_ptr<F> tmp = figures[1];
+    figures.Remove(1);
+
+    std::cout << "\nТеперь набор фигур в массиве выглядит так:\n";
+    for (size_t i = 0; i < figures.GetSize(); ++i) {
+        std::cout << i + 1 << ") " << figures[i]->GetTypeName()  << " ";
+    }
+
+    // Добавляем удаленную фигуру в начало массива
+    std::cout << "\n\nДобавляем удаленную фигуру в самое начало массива (индекс 0)\n";
+    figures.Insert(0, tmp);
+
+    std::cout << "Теперь набор фигур в массиве такой:\n";
+    for (size_t i = 0; i < figures.GetSize(); ++i) {
+        std::cout << i + 1 << ") " << figures[i]->GetTypeName() << " ";
+    }
+    std::cout << "\n\n===================================================================\n\n";
+}
+
+int main() {
+    // Инициализурем массив фигур с координатами вершин типа int
+    Array<std::shared_ptr<Figure<int>>> figures_ints {
+        std::make_shared<Triangle<int>>(Triangle<int>{ 
+            {0, 0}, {4, 0}, {0, 3} 
+        }),
+        std::make_shared<Square<int>>(Square<int>{
+            {0, 0}, {0, 2}, {2, 2}, {2, 0}
+        }),
+        std::make_shared<Octagon<int>>(Octagon<int>{
+            {1, 0}, {2, 0}, {3, 1}, {3, 2},
+            {2, 3}, {1, 3}, {0, 2}, {0, 1}
+        })
+    };
+
+    // Инициализируем массив фигур с координатами вершин типа double
+    Array<std::shared_ptr<Figure<double>>> figures_doubles {
+        std::make_shared<Triangle<double>>(Triangle<double>{ 
+            { 0.0, 0.0}, {4.5, 0.0}, {0.0, 3.5} 
+        }),
+        std::make_shared<Square<double>>(Square<double>{
+            {0.0, 0.0}, {0.0, 2.5}, {2.5, 2.5}, {2.5, 0.0}
+        }),
+        std::make_shared<Octagon<double>>(Octagon<double>{
+            {1.0, 0.0}, {2.5, 0.0}, {3.5, 1.0}, {3.5, 2.5},
+            {2.5, 3.5}, {1.0, 3.5}, {0.0, 2.5}, {0.0, 1.0}
+        })
+    };
+
+    Array<std::shared_ptr<Square<double>>> squares_doubles {
+        std::make_shared<Square<double>>(Square<double>{
+            {0.0, 0.0}, {0.0, 3.0}, {3.0, 3.0}, {3.0, 0.0}
+        }),
+        std::make_shared<Square<double>>(Square<double>{
+            {1.0, 1.0}, {1.0, 4.0}, {4.0, 4.0}, {4.0, 1.0}
+        }),
+        std::make_shared<Square<double>>(Square<double>{
+            {2.0, 2.0}, {2.0, 5.0}, {5.0, 5.0}, {5.0, 2.0}
+        })
+    };
+
+    std::cout << "Продемонстрируем работу основных функций для фигур с координатами типа int:\n\n";
+    doOperations<int, Figure<int>>(figures_ints);
+
+    std::cout << "Продемонстрируем работу основных функций для фигур с координатами типа double:\n\n";
+    doOperations<double, Figure<double>>(figures_doubles);
+
+    std::cout << "Продемонстрируем работу основных функций для квадратов с координатами типа double:\n\n";
+    doOperations<double, Square<double>>(squares_doubles);
+    
+    return 0;
+}
