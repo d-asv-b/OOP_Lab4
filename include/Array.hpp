@@ -43,7 +43,7 @@ public:
 
             std::size_t i = 0;
             for (auto elem : params) {
-                this->data_ptr[i] = elem;
+                this->data_ptr[i] = std::move(elem);
                 ++i;
             }
         }
@@ -63,9 +63,9 @@ public:
     // Конструктор перемещения
     Array(Array&& other) noexcept {
         if (this != &other) {
-            delete[] this->data_ptr;
-
             this->data_ptr = other.data_ptr;
+            this->size = other.size;
+            this->capacity = other.capacity;
 
             other.data_ptr = nullptr;
             other.size = 0;

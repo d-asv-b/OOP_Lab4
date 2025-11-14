@@ -4,6 +4,7 @@
 #include "./include/Array.hpp"
 #include "include/Figure.hpp"
 
+#include <cstddef>
 #include <iostream>
 #include <memory>
 #include <type_traits>
@@ -11,6 +12,12 @@
 
 template<typename T, typename F>
 concept DerivedFromFigure = std::derived_from<F, Figure<T>>;
+
+template<typename T, typename F>
+requires DerivedFromFigure<T, F>
+void printPoints(std::shared_ptr<F> figure) {
+    std::cout << *figure << "\n\n";
+}
 
 template<typename T, typename F>
 requires DerivedFromFigure<T, F>
@@ -66,40 +73,40 @@ int main() {
     // Инициализурем массив фигур с координатами вершин типа int
     Array<std::shared_ptr<Figure<int>>> figures_ints {
         std::make_shared<Triangle<int>>(Triangle<int>{ 
-            {0, 0}, {4, 0}, {0, 3} 
+            Point<int>{0, 0}, Point<int>{4, 0}, Point<int>{0, 3} 
         }),
         std::make_shared<Square<int>>(Square<int>{
-            {0, 0}, {0, 2}, {2, 2}, {2, 0}
+            Point<int>{0, 0}, Point<int>{0, 2}, Point<int>{2, 2}, Point<int>{2, 0}
         }),
         std::make_shared<Octagon<int>>(Octagon<int>{
-            {1, 0}, {2, 0}, {3, 1}, {3, 2},
-            {2, 3}, {1, 3}, {0, 2}, {0, 1}
+            Point<int>{1, 0}, Point<int>{2, 0}, Point<int>{3, 1}, Point<int>{3, 2},
+            Point<int>{2, 3}, Point<int>{1, 3}, Point<int>{0, 2}, Point<int>{0, 1}
         })
     };
 
     // Инициализируем массив фигур с координатами вершин типа double
     Array<std::shared_ptr<Figure<double>>> figures_doubles {
         std::make_shared<Triangle<double>>(Triangle<double>{ 
-            { 0.0, 0.0}, {4.5, 0.0}, {0.0, 3.5} 
+            Point<double>{ 0.0, 0.0}, Point<double>{4.5, 0.0}, Point<double>{0.0, 3.5} 
         }),
         std::make_shared<Square<double>>(Square<double>{
-            {0.0, 0.0}, {0.0, 2.5}, {2.5, 2.5}, {2.5, 0.0}
+            Point<double>{0.0, 0.0}, Point<double>{0.0, 2.5}, Point<double>{2.5, 2.5}, Point<double>{2.5, 0.0}
         }),
         std::make_shared<Octagon<double>>(Octagon<double>{
-            {1.0, 0.0}, {2.5, 0.0}, {3.5, 1.0}, {3.5, 2.5},
-            {2.5, 3.5}, {1.0, 3.5}, {0.0, 2.5}, {0.0, 1.0}
+            Point<double>{1.0, 0.0}, Point<double>{2.5, 0.0}, Point<double>{3.5, 1.0}, Point<double>{3.5, 2.5},
+            Point<double>{2.5, 3.5}, Point<double>{1.0, 3.5}, Point<double>{0.0, 2.5}, Point<double>{0.0, 1.0}
         })
     };
 
     Array<std::shared_ptr<Square<double>>> squares_doubles {
         std::make_shared<Square<double>>(Square<double>{
-            {0.0, 0.0}, {0.0, 3.0}, {3.0, 3.0}, {3.0, 0.0}
+            Point<double>{0.0, 0.0}, Point<double>{0.0, 3.0}, Point<double>{3.0, 3.0}, Point<double>{3.0, 0.0}
         }),
         std::make_shared<Square<double>>(Square<double>{
-            {1.0, 1.0}, {1.0, 4.0}, {4.0, 4.0}, {4.0, 1.0}
+            Point<double>{1.0, 1.0}, Point<double>{1.0, 4.0}, Point<double>{4.0, 4.0}, Point<double>{4.0, 1.0}
         }),
         std::make_shared<Square<double>>(Square<double>{
-            {2.0, 2.0}, {2.0, 5.0}, {5.0, 5.0}, {5.0, 2.0}
+            Point<double>{2.0, 2.0}, Point<double>{2.0, 5.0}, Point<double>{5.0, 5.0}, Point<double>{5.0, 2.0}
         })
     };
 
@@ -111,6 +118,6 @@ int main() {
 
     std::cout << "Продемонстрируем работу основных функций для квадратов с координатами типа double:\n\n";
     doOperations<double, Square<double>>(squares_doubles);
-    
+
     return 0;
 }

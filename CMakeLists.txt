@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 
 project(Lab4)
 
+set(CMAKE_BUILD_TYPE Debug)
+
 add_library(${PROJECT_NAME}_lib main.cpp)
 target_include_directories(${PROJECT_NAME}_lib PUBLIC include)
 
@@ -12,7 +14,6 @@ set_target_properties(${PROJECT_NAME}_exe PROPERTIES OUTPUT_NAME "Lab_exe")
 
 # Add debug information
 target_compile_options(${PROJECT_NAME}_exe PRIVATE -g)
-set(CMAKE_BUILD_TYPE Debug)
 
 # Добавление тестов
 enable_testing()

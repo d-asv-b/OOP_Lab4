@@ -29,10 +29,17 @@ public:
     // Конструктор копирования
     Figure(const Figure& obj) {
         if (this != &obj) {
-            this->_points = std::make_unique<Point<T>[]>(this->GetPointCount());
-            for (size_t i = 0; i < this->GetPointCount(); ++i) {
+            this->_points = std::make_unique<Point<T>[]>(obj.GetPointCount());
+            for (size_t i = 0; i < obj.GetPointCount(); ++i) {
                 this->_points[i] = obj._points[i];
             }
+        }
+    }
+
+    // Конструктор перемещения
+    Figure(Figure&& obj) noexcept {
+        if (this != obj) {
+            this->_points = std::move(obj._points);
         }
     }
 
@@ -137,7 +144,7 @@ std::istream& operator>>(std::istream& input, Figure<T>& obj) {
 template<typename T>
 std::ostream& operator<<(std::ostream& output, const Figure<T>& obj) {
     for (std::size_t i = 0; i < obj.GetPointCount(); ++i) {
-        output << obj._points[i].x << obj._points[i].y;
+        output << obj._points[i].x << " " << obj._points[i].y << " ";
     }
 
     return output;
